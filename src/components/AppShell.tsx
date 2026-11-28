@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   ArrowLeft,
+  List,
   Menu,
   PieChart as PieChartIcon,
   Plus,
@@ -10,7 +11,7 @@ import {
 import { usePortfolio } from '../context/PortfolioContext';
 import { formatMoney } from '../utils/portfolioMath';
 
-export type AppView = 'overview' | 'create' | 'edit' | 'settings';
+export type AppView = 'overview' | 'holdings' | 'create' | 'edit' | 'settings';
 
 interface AppShellProps {
   currentView: AppView;
@@ -21,6 +22,7 @@ interface AppShellProps {
 
 const VIEW_LABELS: Record<AppView, string> = {
   overview: '總資產總覽',
+  holdings: '持有資產明細',
   create: '建立持有資產',
   edit: '編輯持有資產',
   settings: '匯率與資料設定',
@@ -35,8 +37,9 @@ export function AppShell({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { summary, baseCurrency } = usePortfolio();
 
-  const navItems: { id: 'overview' | 'create' | 'settings'; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  const navItems: { id: 'overview' | 'holdings' | 'create' | 'settings'; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: 'overview', label: '總資產總覽', icon: PieChartIcon },
+    { id: 'holdings', label: '持有資產明細', icon: List },
     { id: 'create', label: '建立持有資產', icon: Plus },
     { id: 'settings', label: '匯率與資料設定', icon: SlidersHorizontal },
   ];

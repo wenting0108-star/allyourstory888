@@ -3,24 +3,43 @@ import { X } from 'lucide-react';
 import { PortfolioProvider, usePortfolio } from './context/PortfolioContext';
 import { AppShell, AppView } from './components/AppShell';
 import { OverviewPage } from './components/OverviewPage';
+import { HoldingsPage } from './components/HoldingsPage';
 import { AssetFormPage } from './components/AssetFormPage';
 import { SettingsPage } from './components/SettingsPage';
-import { Holding } from './types/portfolio';
+import { AssetCategory, Holding } from './types/portfolio';
 
 function PortfolioWorkspace() {
   const [currentView, setCurrentView] = useState<AppView>('overview');
+  const [returnView, setReturnView] = useState<'overview' | 'holdings'>('overview');
   const [editingHolding, setEditingHolding] = useState<Holding | null>(null);
+  const [holdingsCategoryFilter, setHoldingsCategoryFilter] = useState<
+    AssetCategory | 'all'
+  >('all');
   const { toast, dismissToast } = usePortfolio();
 
   const handleNavigate = (view: AppView) => {
     if (view !== 'edit') {
       setEditingHolding(null);
     }
+    if (view === 'holdings') {
+      setHoldingsCategoryFilter('all');
+    }
+    if (view === 'create' && (currentView === 'overview' || currentView === 'holdings')) {
+      setReturnView(currentView);
+    }
     setCurrentView(view);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleEditAsset = (holding: Holding) => {
+  const handleViewHoldings = (category: AssetCategory | 'all' = 'all') => {
+    setHoldingsCategoryFilter(category);
+    setEditingHolding(null);
+    setCurrentView('holdings');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleEditAsset = (holding: Holding, source: 'overview' | 'holdings') => {
+    setReturnView(source);
     setEditingHolding(holding);
     setCurrentView('edit');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -36,7 +55,16 @@ function PortfolioWorkspace() {
         {currentView === 'overview' && (
           <OverviewPage
             onCreateAsset={() => handleNavigate('create')}
-            onEditAsset={handleEditAsset}
+            onEditAsset={(holding) => handleEditAsset(holding, 'overview')}
+            onViewHoldings={handleViewHoldings}
+          />
+        )}
+
+        {currentView === 'holdings' && (
+          <HoldingsPage
+            initialCategoryFilter={holdingsCategoryFilter}
+            onCreateAsset={() => handleNavigate('create')}
+            onEditAsset={(holding) => handleEditAsset(holding, 'holdings')}
           />
         )}
 
@@ -44,8 +72,8 @@ function PortfolioWorkspace() {
           <AssetFormPage
             key={editingHolding ? editingHolding.id : 'create-new'}
             initialHolding={currentView === 'edit' ? editingHolding : null}
-            onSuccess={() => handleNavigate('overview')}
-            onCancel={() => handleNavigate('overview')}
+            onSuccess={() => handleNavigate(returnView)}
+            onCancel={() => handleNavigate(returnView)}
           />
         )}
 
