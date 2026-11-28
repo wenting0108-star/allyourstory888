@@ -1,0 +1,6 @@
+{
+  "name": "FolioView 投資資產總覽",
+  "description": "簡潔現代的多幣別個人投資資產儀表板，提供互動式總資產比例圓餅圖、股數單價換算與未實現損益追蹤。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
