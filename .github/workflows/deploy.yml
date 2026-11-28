@@ -34,6 +34,7 @@ jobs:
           else
             npm install --legacy-peer-deps
           fi
+          npm install --no-save --legacy-peer-deps react-is
 
       - name: Build application
         run: npm run build
